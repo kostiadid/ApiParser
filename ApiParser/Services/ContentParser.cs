@@ -8,7 +8,7 @@ public class ContentParser : IContentParser
     public ParseResponse Parse(ParseRequest request)
     {
 
-        if (!IsSupportedType(request.Type))
+        if (!Enum.TryParse<ContentType>(request.Type, out var type))
             return Error("Unsupported type");
 
         string decoded;
@@ -23,9 +23,14 @@ public class ContentParser : IContentParser
 
         try
         {
-            return request.Type == ContentType.CSV
-                ? ParseCsv(decoded)
-                : ParseJson(decoded);
+            if (type == ContentType.CSV)
+                return ParseCsv(decoded);
+
+            if (type == ContentType.JSON)
+                return ParseJson(decoded);
+
+            return Error("Unsupported type");
+
         }
         catch
         {
@@ -34,11 +39,6 @@ public class ContentParser : IContentParser
     }
 
     // validators
-    private bool IsSupportedType(ContentType type)
-    {
-        return type == ContentType.CSV || type == ContentType.JSON;
-    }
-
     private string DecodeBase64(string base64)
     {
         var bytes = Convert.FromBase64String(base64);
