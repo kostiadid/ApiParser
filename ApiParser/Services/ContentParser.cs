@@ -62,4 +62,38 @@ public class ContentParser : IContentParser
             Data = data
         };
     }
+
+
+    private bool IsSupportedType(ContentType type)
+    {
+        return type == ContentType.CSV || type == ContentType.JSON;
+    }
+
+    private string DecodeBase64(string base64)
+    {
+        var bytes = Convert.FromBase64String(base64);
+        return Encoding.UTF8.GetString(bytes);
+    }
+
+
+
+    private ParseResponse Ok(object data, int count)
+    {
+        return new ParseResponse
+        {
+            Status = "OK",
+            Count = count,
+            Data = data
+        };
+    }
+    private ParseResponse Error(string message)
+    {
+        return new ParseResponse
+        {
+            Status = "ERROR",
+            Count = 0,
+            Data = new { message }
+        };
+    }
+
 }
