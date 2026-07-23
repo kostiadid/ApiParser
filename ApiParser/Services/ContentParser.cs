@@ -14,12 +14,11 @@ public class ContentParser : IContentParser
         string decoded;
         try
         {
-            var bytes = Convert.FromBase64String(request.Content);
-            decoded = Encoding.UTF8.GetString(bytes);
+            decoded = DecodeBase64(request.Content);
         }
         catch
         {
-            return Error("Encoding error");
+            return Error("Invalid Base64 content");
         }
 
         object data;
