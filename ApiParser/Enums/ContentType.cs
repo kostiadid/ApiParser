@@ -3,6 +3,6 @@
     public enum ContentType
     {
         CSV,
-        JSON
+        INTERNAL_JSON
     }
 }

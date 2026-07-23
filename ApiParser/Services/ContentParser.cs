@@ -26,7 +26,7 @@ public class ContentParser : IContentParser
             if (type == ContentType.CSV)
                 return ParseCsv(decoded);
 
-            if (type == ContentType.JSON)
+            if (type == ContentType.INTERNAL_JSON)
                 return ParseJson(decoded);
 
             return Error("Unsupported type");
