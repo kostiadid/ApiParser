@@ -7,10 +7,9 @@ public class ContentParser : IContentParser
 {
     public ParseResponse Parse(ParseRequest request)
     {
-        if (request.Type != ContentType.CSV && request.Type != ContentType.JSON)
-        {
-            
-        }
+
+        if (!IsSupportedType(request.Type))
+            return Error("Unsupported type");
 
         string decoded;
         try
@@ -20,7 +19,7 @@ public class ContentParser : IContentParser
         }
         catch
         {
-           
+            return Error("Encoding error");
         }
 
         object data;
@@ -42,25 +41,13 @@ public class ContentParser : IContentParser
                 data = json;
                 count = 1;
             }
-            catch
+            catch (JsonException ex)
             {
-
-                //  need  to remove dublicates ... 
-                return new ParseResponse
-                {
-                    Status = "ERROR",
-                    Count = 0,
-                    Data = new { message = "Invalid INTERNAL_JSON format" }
-                };
+                return Error("Invalid JSON format");
             }
         }
 
-        return new ParseResponse
-        {
-            Status = "OK",
-            Count = count,
-            Data = data
-        };
+        return Ok(data, count);
     }
 
 
@@ -74,7 +61,6 @@ public class ContentParser : IContentParser
         var bytes = Convert.FromBase64String(base64);
         return Encoding.UTF8.GetString(bytes);
     }
-
 
 
     private ParseResponse Ok(object data, int count)
