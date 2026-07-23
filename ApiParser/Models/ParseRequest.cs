@@ -1,4 +1,4 @@
-﻿using System.Net.Mime;
+﻿using ApiParser.Enums;
 
 namespace ApiParser.Models
 {
