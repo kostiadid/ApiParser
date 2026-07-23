@@ -21,35 +21,19 @@ public class ContentParser : IContentParser
             return Error("Invalid Base64 content");
         }
 
-        object data;
-        int count;
-
-        if (request.Type == ContentType.CSV)
+        try
         {
-            var lines = decoded.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            var parsed = lines.Select(line => line.Split(',', StringSplitOptions.TrimEntries)).ToList();
-
-            data = parsed;
-            count = parsed.Count;
+            return request.Type == ContentType.CSV
+                ? ParseCsv(decoded)
+                : ParseJson(decoded);
         }
-        else
+        catch
         {
-            try
-            {
-                var json = JsonSerializer.Deserialize<object>(decoded);
-                data = json;
-                count = 1;
-            }
-            catch (JsonException ex)
-            {
-                return Error("Invalid JSON format");
-            }
+            return Error("Invalid data format");
         }
-
-        return Ok(data, count);
     }
 
-
+    // validators
     private bool IsSupportedType(ContentType type)
     {
         return type == ContentType.CSV || type == ContentType.JSON;
@@ -61,6 +45,20 @@ public class ContentParser : IContentParser
         return Encoding.UTF8.GetString(bytes);
     }
 
+    //parser helpers 
+    private ParseResponse ParseCsv(string decoded)
+    {
+        var lines = decoded.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var parsed = lines.Select(line => line.Split(',', StringSplitOptions.TrimEntries)).ToList();
+
+        return Ok(parsed, parsed.Count);
+    }
+
+    private ParseResponse ParseJson(string decoded)
+    {
+        var json = JsonSerializer.Deserialize<object>(decoded);
+        return Ok(json, 1);
+    }
 
     private ParseResponse Ok(object data, int count)
     {
@@ -80,5 +78,4 @@ public class ContentParser : IContentParser
             Data = new { message }
         };
     }
-
 }
