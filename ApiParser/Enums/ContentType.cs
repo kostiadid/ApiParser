@@ -2,7 +2,7 @@
 {
     public enum ContentType
     {
-        CVS,
+        CSV,
         JSON
     }
 }
